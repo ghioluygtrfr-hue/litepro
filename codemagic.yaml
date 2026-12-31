@@ -6,7 +6,7 @@ definitions:
     script: |
       python3 - <<'PY'
       import os, json
-      ios = os.environ.get('CM_WORKFLOW_ID') == 'ios-testflight'
+      ios = os.environ.get('TARGET_OS') == 'ios' or os.environ.get('CM_WORKFLOW_ID') == 'ios-testflight'
       need = ['FB_API_KEY', 'FB_PROJECT_ID', 'FB_SENDER_ID', 'FB_IOS_APP_ID' if ios else 'FB_ANDROID_APP_ID']
       missing = [k for k in need if not os.environ.get(k)]
       if missing: raise SystemExit('Missing variables: ' + ', '.join(missing))
@@ -29,6 +29,27 @@ workflows:
       - *defines
       - flutter build apk --debug --dart-define-from-file=/tmp/fb.json
     artifacts: [build/**/*.apk]
+  ios-free:
+    name: iOS Free (unsigned IPA)
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      groups: [firebase]
+      vars:
+        TARGET_OS: ios
+    scripts:
+      - *checks
+      - *defines
+      - flutter build ios --release --no-codesign --dart-define-from-file=/tmp/fb.json
+      - name: Package unsigned IPA
+        script: |
+          cd build/ios/iphoneos
+          rm -rf Payload && mkdir Payload
+          cp -R Runner.app Payload/
+          zip -qry ../../../LitePro-unsigned.ipa Payload
+    artifacts: [LitePro-unsigned.ipa]
   ios-testflight:
     name: iOS TestFlight
     instance_type: mac_mini_m2
