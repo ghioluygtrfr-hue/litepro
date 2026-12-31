@@ -1,0 +1,23 @@
+// Generated from LocalizationManager.kt
+const languages = <({String code, String name, String flag, bool rtl})>[
+  (code: 'ar', name: 'العربية', flag: '🇩🇿', rtl: true),
+  (code: 'en', name: 'English', flag: '🇬🇧', rtl: false),
+  (code: 'fr', name: 'Français', flag: '🇫🇷', rtl: false),
+  (code: 'es', name: 'Español', flag: '🇪🇸', rtl: false),
+  (code: 'ru', name: 'Русский', flag: '🇷🇺', rtl: false),
+  (code: 'zh', name: '中文', flag: '🇨🇳', rtl: false),
+  (code: 'de', name: 'Deutsch', flag: '🇩🇪', rtl: false),
+  (code: 'tr', name: 'Türkçe', flag: '🇹🇷', rtl: false),
+  (code: 'it', name: 'Italiano', flag: '🇮🇹', rtl: false),
+  (code: 'pt', name: 'Português', flag: '🇵🇹', rtl: false),
+  (code: 'ja', name: '日本語', flag: '🇯🇵', rtl: false),
+  (code: 'ko', name: '한국어', flag: '🇰🇷', rtl: false),
+  (code: 'hi', name: 'हिन्दी', flag: '🇮🇳', rtl: false),
+  (code: 'id', name: 'Bahasa Indonesia', flag: '🇮🇩', rtl: false),
+  (code: 'sw', name: 'Kiswahili', flag: '🇰🇪', rtl: false),
+  (code: 'nl', name: 'Nederlands', flag: '🇳🇱', rtl: false),
+  (code: 'pl', name: 'Polski', flag: '🇵🇱', rtl: false),
+  (code: 'sv', name: 'Svenska', flag: '🇸🇪', rtl: false),
+  (code: 'ur', name: 'اردو', flag: '🇵🇰', rtl: true),
+  (code: 'vi', name: 'Tiếng Việt', flag: '🇻🇳', rtl: false),
+];

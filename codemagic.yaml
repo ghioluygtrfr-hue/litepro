@@ -1,0 +1,53 @@
+# Environment group "firebase": FB_API_KEY FB_PROJECT_ID FB_SENDER_ID
+# FB_STORAGE_BUCKET FB_ANDROID_APP_ID FB_IOS_APP_ID
+definitions:
+  defines: &defines
+    name: Write build settings
+    script: |
+      python3 - <<'PY'
+      import os, json
+      ios = os.environ.get('CM_WORKFLOW_ID') == 'ios-testflight'
+      need = ['FB_API_KEY', 'FB_PROJECT_ID', 'FB_SENDER_ID', 'FB_IOS_APP_ID' if ios else 'FB_ANDROID_APP_ID']
+      missing = [k for k in need if not os.environ.get(k)]
+      if missing: raise SystemExit('Missing variables: ' + ', '.join(missing))
+      json.dump({k: v for k, v in os.environ.items() if k.startswith('FB_')}, open('/tmp/fb.json', 'w'))
+      PY
+  checks: &checks
+    name: Set up, analyze, test
+    script: |
+      bash tool/setup_platforms.sh
+      flutter pub get
+      flutter analyze --no-fatal-infos
+      flutter test
+workflows:
+  android-check:
+    name: Android check
+    instance_type: mac_mini_m2
+    environment: {flutter: stable, groups: [firebase]}
+    scripts:
+      - *checks
+      - *defines
+      - flutter build apk --debug --dart-define-from-file=/tmp/fb.json
+    artifacts: [build/**/*.apk]
+  ios-testflight:
+    name: iOS TestFlight
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: LAIT_PRO_ASC   # name of the API key saved in Codemagic
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      groups: [firebase]
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.aistudio.bizconnect.hybr
+    scripts:
+      - *checks
+      - *defines
+      - xcode-project use-profiles
+      - flutter build ipa --release --build-number=$PROJECT_BUILD_NUMBER --dart-define-from-file=/tmp/fb.json --export-options-plist=/Users/builder/export_options.plist
+    artifacts: [build/ios/ipa/*.ipa]
+    publishing:
+      app_store_connect:
+        auth: integration
