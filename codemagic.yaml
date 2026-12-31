@@ -54,6 +54,29 @@ workflows:
           cp -R Runner.app Payload/
           zip -qry ../../../LitePro-unsigned.ipa Payload
     artifacts: [LitePro-unsigned.ipa]
+  ios-preview:
+    name: iOS Preview (browser)
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      vars:
+        TARGET_OS: ios
+        FB_API_KEY: "AIzaSyD2c_7eYgcIDDacFQpC5A_FFDUY1y1wQM4"
+        FB_PROJECT_ID: "gen-lang-client-0484244888"
+        FB_SENDER_ID: "953795032384"
+        FB_STORAGE_BUCKET: "gen-lang-client-0484244888.firebasestorage.app"
+        FB_IOS_APP_ID: "1:953795032384:ios:204db7520bd81a8f74b6a5"
+    scripts:
+      - *checks
+      - *defines
+      - flutter build ios --simulator --debug --dart-define-from-file=/tmp/fb.json
+      - name: Zip simulator app
+        script: |
+          cd build/ios/iphonesimulator
+          zip -qry ../../../LitePro-simulator.zip Runner.app
+    artifacts: [LitePro-simulator.zip]
   ios-testflight:
     name: iOS TestFlight
     instance_type: mac_mini_m2
